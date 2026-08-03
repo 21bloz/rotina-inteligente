@@ -1,0 +1,84 @@
+# Diagrama de Classes — Etapa 3
+**Rotina Inteligente (atualizado)**
+
+## Estruturas de Dados
+
+```
+TabelaHash
+──────────────────────────────────
+# _capacidade: int
+# _baldes: list[list]
+# _tamanho: int
+──────────────────────────────────
+# _hash(chave: str) → int
++ inserir(chave, valor)
++ buscar(chave) → valor | None
++ remover(chave) → bool
++ todas() → list
++ tamanho (property)
++ exibir_estrutura()
+
+
+GrafoDependencias
+──────────────────────────────────
+# _adj: dict[str, list[str]]   (grafo dirigido)
+──────────────────────────────────
++ adicionar_atividade(nome)
++ adicionar_dependencia(antes, depois)
++ dependencias_de(nome) → list
++ bfs_bloqueadas(origem) → list          ← BFS
++ tempo_total_recursivo(nome, tabela) → float  ← Recursão
++ caminho_critico(nome, tabela) → list   ← Recursão
++ exibir()
+```
+
+## Sistema Principal
+
+```
+SistemaRotina  ──usa──▶  TabelaHash
+               ──usa──▶  GrafoDependencias
+               ──depende de──▶  Atividade (abstrata)
+──────────────────────────────────
+# _dono: str
+# _tabela: TabelaHash
+# _grafo: GrafoDependencias
+──────────────────────────────────
++ adicionar(atividade)
++ definir_dependencia(antes, depois)
++ buscar(nome) → Atividade | None   ← O(1) via hash
++ o_que_depende_de(nome)            ← BFS
++ tempo_cadeia(nome)                ← Recursão
++ caminho_critico(nome)             ← Recursão
++ urgentes() → list
++ atrasadas() → list
++ listar_todas()
++ exibir_grafo()
++ exibir_tabela_hash()
++ estatisticas()
+```
+
+## Hierarquia de Atividade (igual Etapa 2)
+
+```
+Atividade (abstract)  →  Tarefa | Compromisso | HabitoSaude
+```
+
+## Algoritmos implementados
+
+| Algoritmo | Classe | Onde |
+|---|---|---|
+| **BFS** (pesquisa em largura) | `GrafoDependencias.bfs_bloqueadas()` | Encontra todas atividades que dependem de uma dada |
+| **Recursão** (tempo de cadeia) | `GrafoDependencias.tempo_total_recursivo()` | Soma horas de atividade + dependentes recursivamente |
+| **Recursão** (caminho crítico) | `GrafoDependencias.caminho_critico()` | Encontra sequência mais longa de dependências |
+| **Tabela Hash** | `TabelaHash` | Busca O(1) por nome; chaining p/ colisões |
+| **Grafo dirigido** | `GrafoDependencias` | Lista de adjacência; aresta A→B = A antes de B |
+
+## Revisão SOLID (Etapa 3)
+
+| Princípio | Aplicação |
+|---|---|
+| **S** | `TabelaHash` só faz hash; `GrafoDependencias` só faz grafo; `SistemaRotina` orquestra |
+| **O** | Novos algoritmos de grafo estendem `GrafoDependencias` sem alterar `SistemaRotina` |
+| **L** | `Tarefa`, `Compromisso`, `HabitoSaude` passam em qualquer ponto que aceite `Atividade` |
+| **I** | `IExibivel` e `IAvaliavel` continuam segregadas e usadas apenas onde necessário |
+| **D** | `SistemaRotina` depende de `Atividade` abstrata, não de tipos concretos |
