@@ -1,66 +1,129 @@
 # Diagrama de Classes — Etapa 3
 **Rotina Inteligente (atualizado)**
 
-## Estruturas de Dados
+## Diagrama de Classes (Mermaid)
 
+```mermaid
+classDiagram
+    class IExibivel {
+        <<interface>>
+        +exibir()*
+    }
+
+    class IAvaliavel {
+        <<interface>>
+        +esta_urgente() bool*
+        +esta_atrasada() bool*
+    }
+
+    class Atividade {
+        <<abstract>>
+        #_nome: str
+        #_duracao_horas: float
+        #_prioridade: int
+        #_concluida: bool
+        +nome: str
+        +duracao_horas: float
+        +prioridade: int
+        +concluida: bool
+        +tipo: str*
+        +concluir()
+        +esta_urgente() bool
+        +exibir()
+        #_exibir_extras()*
+        +total() int$
+    }
+
+    class Tarefa {
+        #_prazo: date
+        +prazo: date
+        +tipo: str
+        +esta_atrasada() bool
+    }
+
+    class Compromisso {
+        #_horario: str
+        #_local: str
+        +tipo: str
+        +esta_atrasada() bool
+    }
+
+    class HabitoSaude {
+        #_frequencia: int
+        #_realizacoes: int
+        +tipo: str
+        +registrar()
+        +meta_atingida() bool
+        +esta_atrasada() bool
+    }
+
+    class TabelaHash {
+        #_capacidade: int
+        #_baldes: list~list~
+        #_tamanho: int
+        #_hash(chave: str) int
+        +inserir(chave, valor)
+        +buscar(chave) valor
+        +remover(chave) bool
+        +todas() list
+        +tamanho: int
+        +exibir_estrutura()
+    }
+
+    class GrafoDependencias {
+        #_adj: dict~str, list~
+        +adicionar_atividade(nome)
+        +adicionar_dependencia(antes, depois)
+        +dependencias_de(nome) list
+        +bfs_bloqueadas(origem) list
+        +tempo_total_recursivo(nome, tabela) float
+        +caminho_critico(nome, tabela) list
+        +exibir()
+    }
+
+    class SistemaRotina {
+        #_dono: str
+        #_tabela: TabelaHash
+        #_grafo: GrafoDependencias
+        +adicionar(atividade)
+        +definir_dependencia(antes, depois)
+        +buscar(nome) Atividade
+        +o_que_depende_de(nome)
+        +tempo_cadeia(nome)
+        +caminho_critico(nome)
+        +urgentes() list
+        +atrasadas() list
+        +listar_todas()
+        +exibir_grafo()
+        +exibir_tabela_hash()
+        +estatisticas()
+    }
+
+    IExibivel <|.. Atividade
+    IAvaliavel <|.. Atividade
+    Atividade <|-- Tarefa
+    Atividade <|-- Compromisso
+    Atividade <|-- HabitoSaude
+
+    SistemaRotina "1" o-- "1" TabelaHash : usa
+    SistemaRotina "1" o-- "1" GrafoDependencias : usa
+    SistemaRotina ..> Atividade : depende de (abstrata)
+    TabelaHash ..> Atividade : armazena
+    GrafoDependencias ..> Atividade : referencia por nome
 ```
-TabelaHash
-──────────────────────────────────
-# _capacidade: int
-# _baldes: list[list]
-# _tamanho: int
-──────────────────────────────────
-# _hash(chave: str) → int
-+ inserir(chave, valor)
-+ buscar(chave) → valor | None
-+ remover(chave) → bool
-+ todas() → list
-+ tamanho (property)
-+ exibir_estrutura()
 
+## Grafo de Dependências (exemplo da demonstração)
 
-GrafoDependencias
-──────────────────────────────────
-# _adj: dict[str, list[str]]   (grafo dirigido)
-──────────────────────────────────
-+ adicionar_atividade(nome)
-+ adicionar_dependencia(antes, depois)
-+ dependencias_de(nome) → list
-+ bfs_bloqueadas(origem) → list          ← BFS
-+ tempo_total_recursivo(nome, tabela) → float  ← Recursão
-+ caminho_critico(nome, tabela) → list   ← Recursão
-+ exibir()
-```
+Aresta `A → B` significa "A deve ser feita antes de B". Percorrido com **BFS** (`bfs_bloqueadas`) e **recursão** (`tempo_total_recursivo`, `caminho_critico`).
 
-## Sistema Principal
-
-```
-SistemaRotina  ──usa──▶  TabelaHash
-               ──usa──▶  GrafoDependencias
-               ──depende de──▶  Atividade (abstrata)
-──────────────────────────────────
-# _dono: str
-# _tabela: TabelaHash
-# _grafo: GrafoDependencias
-──────────────────────────────────
-+ adicionar(atividade)
-+ definir_dependencia(antes, depois)
-+ buscar(nome) → Atividade | None   ← O(1) via hash
-+ o_que_depende_de(nome)            ← BFS
-+ tempo_cadeia(nome)                ← Recursão
-+ caminho_critico(nome)             ← Recursão
-+ urgentes() → list
-+ atrasadas() → list
-+ listar_todas()
-+ exibir_grafo()
-+ exibir_tabela_hash()
-+ estatisticas()
-```
-
-## Hierarquia de Atividade (igual Etapa 2)
-
-```
-Atividade (abstract)  →  Tarefa | Compromisso | HabitoSaude
+```mermaid
+flowchart LR
+    Estagio["Estágio na clínica"] --> Relatorio["Relatório de estágio"]
+    Aulas["Aulas de Psicologia"] --> Revisao["Revisão para prova"]
+    Revisao --> Prova["Prova de Psicologia Social"]
+    Trabalho["Trabalho Psicologia Social"] --> Prova
+    Pesquisa["Reunião de pesquisa"]
+    Academia["Academia"]
 ```
 
 ## Algoritmos implementados
